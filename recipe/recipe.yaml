@@ -1,5 +1,5 @@
 context:
-  version: "3.12.3"
+  version: "3.12.20"
 
 package:
   name: lean-ctx
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://github.com/yvgude/lean-ctx/releases/download/v${{ version }}/lean-ctx-${{ version }}-source.tar.gz
-  sha256: 0c6ba5f54555e2f6714ffe9705fedfb6144865834d56671869caba2c0a2dae95
+  sha256: 29f7aed0bef79452a3106ac683f74019706bb063c802f8a13bee0a28e71897e6
 
 build:
-  number: 1
+  number: 0
   script:
     interpreter: brush
     env:
