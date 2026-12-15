@@ -18,21 +18,18 @@ build:
       ZSTD_SYS_USE_PKG_CONFIG: "1"
     content:
       - cd rust
-      # tikv-jemalloc-sys requires _rjem_-prefixed symbols on macOS,
-      # which conda-forge's jemalloc does not provide.
-      - if: linux
-        then:
-          - export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
-          - export JEMALLOC_OVERRIDE="${PREFIX}/lib/libjemalloc${SHLIB_EXT}"
+      # The CLI is a separate workspace member. Keep its bundled jemalloc
+      # because the engine uses _rjem_-prefixed allocator symbols.
+      - cd crates/lean-ctx
       - cargo auditable install --locked --no-track --bins --root "${LIBRARY_PREFIX:-${PREFIX}}" --path .
-      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - cargo-bundle-licenses --format yaml --output "${SRC_DIR}/rust/THIRDPARTY.yml"
 
 requirements:
   build:
     - ${{ stdlib('c') }}
     - ${{ compiler('c') }}
     - ${{ compiler('rust') }}
-    - if: osx
+    - if: unix
       then: make
     - brush
     - cargo-auditable
@@ -41,8 +38,6 @@ requirements:
   host:
     - sqlite
     - zstd
-    - if: linux
-      then: jemalloc
   run:
     - onnxruntime-cpp
 
