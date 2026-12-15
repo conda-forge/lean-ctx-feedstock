@@ -1,5 +1,5 @@
 context:
-  version: "3.11.4"
+  version: "3.12.3"
 
 package:
   name: lean-ctx
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/yvgude/lean-ctx/releases/download/v${{ version }}/lean-ctx-${{ version }}-source.tar.gz
-  sha256: 401bf1dfb9c1ed268e1425717b73e3309768d5458e8fa52a1ae53cc9a3592b9e
+  sha256: 0c6ba5f54555e2f6714ffe9705fedfb6144865834d56671869caba2c0a2dae95
 
 build:
   number: 1
@@ -18,21 +18,18 @@ build:
       ZSTD_SYS_USE_PKG_CONFIG: "1"
     content:
       - cd rust
-      # tikv-jemalloc-sys requires _rjem_-prefixed symbols on macOS,
-      # which conda-forge's jemalloc does not provide.
-      - if: linux
-        then:
-          - export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
-          - export JEMALLOC_OVERRIDE="${PREFIX}/lib/libjemalloc${SHLIB_EXT}"
+      # The CLI is a separate workspace member. Keep its bundled jemalloc
+      # because the engine uses _rjem_-prefixed allocator symbols.
+      - cd crates/lean-ctx
       - cargo auditable install --locked --no-track --bins --root "${LIBRARY_PREFIX:-${PREFIX}}" --path .
-      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - cargo-bundle-licenses --format yaml --output "${SRC_DIR}/rust/THIRDPARTY.yml"
 
 requirements:
   build:
     - ${{ stdlib('c') }}
     - ${{ compiler('c') }}
     - ${{ compiler('rust') }}
-    - if: osx
+    - if: unix
       then: make
     - brush
     - cargo-auditable
@@ -41,8 +38,6 @@ requirements:
   host:
     - sqlite
     - zstd
-    - if: linux
-      then: jemalloc
   run:
     - onnxruntime-cpp
 
