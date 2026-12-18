@@ -1,5 +1,5 @@
 context:
-  version: "3.12.21"
+  version: "3.12.23"
 
 package:
   name: lean-ctx
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/yvgude/lean-ctx/releases/download/v${{ version }}/lean-ctx-${{ version }}-source.tar.gz
-  sha256: 3a21c37b0190e1c9e7c4e0eb4c58e7748b1a1e43d312eb5dda46b19c28c1ad3d
+  sha256: dac292ec511bc33bbe46455de3b1366076d11af9f13785bd5154678e65dcd498
 
 build:
   number: 0
